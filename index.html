@@ -11,7 +11,6 @@
   :root {
     --cab-dark:    #1a0b05;
     --cab-mid:     #3a1a0a;
-    --cab-light:   #6b3418;
     --cab-gold:    #e8a547;
     --cab-cream:   #f5deb3;
     --neon-amber:  #ffb347;
@@ -32,27 +31,47 @@
     -webkit-user-select: none;
   }
 
-  /* PORTRAIT STAGE 1080x1920 */
-  #kioskStage {
+  /* LANDSCAPE SCREEN 1920×1080 — scaled to fit viewport */
+  #screen {
     position: fixed;
     left: 50%; top: 50%;
-    width: 1080px; height: 1920px;
+    width: 1920px; height: 1080px;
     transform: translate(-50%, -50%);
     transform-origin: center center;
-    background: radial-gradient(ellipse at 50% 30%, #3a1a08 0%, #0a0400 55%, #000 100%);
+    background: radial-gradient(ellipse at 50% 50%, #1a0903 0%, #0a0400 60%, #000 100%);
     overflow: hidden;
   }
 
-  /* Ambient floating steam */
+  /* Global CRT scanlines + vignette */
+  #screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: repeating-linear-gradient(0deg,
+      rgba(0,0,0,0.18) 0 2px, transparent 2px 5px);
+    mix-blend-mode: multiply;
+  }
+  #screen::after {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 51;
+    background:
+      radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%),
+      radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.05) 0%, transparent 40%);
+  }
+
+  /* Ambient floating steam across whole screen */
   .bg-steam {
     position: absolute; inset: 0;
-    pointer-events: none; z-index: 0; overflow: hidden;
+    pointer-events: none; z-index: 1; overflow: hidden;
   }
   .bg-steam span {
-    position: absolute; bottom: -80px;
-    width: 240px; height: 240px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,200,120,0.06) 0%, transparent 70%);
-    animation: rise 18s linear infinite;
+    position: absolute; bottom: -120px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,200,120,0.07) 0%, transparent 70%);
+    animation: rise 16s linear infinite;
   }
   .bg-steam span:nth-child(1){ left: 4%;  animation-delay: 0s;  }
   .bg-steam span:nth-child(2){ left: 22%; animation-delay: 3s;  }
@@ -65,163 +84,67 @@
     100% { transform: translateY(-130vh) scale(2); opacity: 0; }
   }
 
-  /* CABINET — full portrait height */
-  .cabinet {
-    position: absolute;
-    left: 50%; top: 0;
-    transform: translateX(-50%);
-    width: 1020px;
-    height: 1920px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  /* ========= STAGE LAYOUT ========= */
+  .stage {
+    position: absolute; inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 994px 1fr;
+    grid-template-rows: 120px 1fr 80px;
+    gap: 0;
+    padding: 40px 60px;
     z-index: 2;
-    padding: 30px 0;
   }
 
-  /* ---- MARQUEE ---- */
-  .marquee {
-    position: relative;
-    width: 100%;
-    padding: 44px 60px 60px;
-    background: linear-gradient(180deg, #2a1106 0%, #3a1808 50%, #1a0903 100%);
-    border: 7px solid var(--cab-gold);
-    border-radius: 26px 26px 8px 8px;
-    box-shadow:
-      inset 0 3px 0 rgba(255,200,120,0.25),
-      inset 0 -14px 40px rgba(0,0,0,0.6),
-      0 0 100px rgba(255,140,40,0.35),
-      0 16px 0 #0a0400;
-    text-align: center;
-    overflow: hidden;
-  }
-  .marquee::before {
-    content: '';
-    position: absolute;
-    top: 12px; left: 20px; right: 20px;
-    height: 12px;
-    background: repeating-linear-gradient(90deg,
-      var(--neon-amber) 0 16px, transparent 16px 34px);
-    filter: drop-shadow(0 0 10px var(--neon-amber));
-    opacity: 0.85;
-    animation: marqueeLights 1.4s steps(2, end) infinite;
-  }
-  .marquee::after {
-    content: '';
-    position: absolute;
-    bottom: 12px; left: 20px; right: 20px;
-    height: 8px;
-    background: repeating-linear-gradient(90deg,
-      var(--neon-red) 0 12px, transparent 12px 26px);
-    filter: drop-shadow(0 0 8px var(--neon-red));
-    opacity: 0.8;
-    animation: marqueeLights 1.4s steps(2, end) infinite reverse;
-  }
-  @keyframes marqueeLights { 50% { opacity: 0.3; } }
-
-  .marquee-title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 96px;
-    letter-spacing: 10px;
-    line-height: 1.15;
-    background: linear-gradient(180deg,
-      #fff3c4 0%, var(--cab-gold) 40%, #c76e1c 70%, #6b3418 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter:
-      drop-shadow(0 0 28px rgba(255,180,80,0.6))
-      drop-shadow(0 7px 0 rgba(0,0,0,0.8));
-    padding: 8px 0 18px;
-    margin: 0;
-  }
-  .marquee-title .small {
-    display: block;
-    font-size: 24px;
-    letter-spacing: 20px;
-    line-height: 1.4;
-    padding-right: 0;
-    text-indent: 20px;
-    margin-top: 14px;
-    background: linear-gradient(180deg, var(--neon-teal), #1a8b80);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 10px rgba(47,224,208,0.6));
-  }
-
-  .bean-deco {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 80px; height: 108px;
-    background: radial-gradient(ellipse at 35% 35%, #b89070 0%, #6b4a2e 60%, #3e1f0a 100%);
-    border-radius: 50%;
-    box-shadow:
-      inset -8px -12px 18px rgba(0,0,0,0.6),
-      0 0 28px rgba(200,130,60,0.45);
-  }
-  .bean-deco::after {
-    content: '';
-    position: absolute;
-    left: 50%; top: 8%; bottom: 8%;
-    width: 5px;
-    transform: translateX(-50%);
-    background: var(--espresso);
-    border-radius: 3px;
-  }
-  .bean-deco.left  { left: 40px;  transform: translateY(-50%) rotate(-18deg); }
-  .bean-deco.right { right: 40px; transform: translateY(-50%) rotate( 18deg); }
-
-  .neck {
-    width: 1000px; height: 34px;
-    background: linear-gradient(180deg, #3a1808 0%, #1a0903 100%);
-    border-left: 7px solid var(--cab-mid);
-    border-right: 7px solid var(--cab-mid);
-    box-shadow: inset 0 4px 8px rgba(0,0,0,0.6);
-  }
-
-  /* ---- SCREEN HOUSING ---- */
-  .screen-housing {
-    position: relative;
-    width: 1000px;
-    padding: 34px 36px 40px;
-    background: linear-gradient(180deg, #2a1106 0%, #1a0903 100%);
-    border: 7px solid var(--cab-mid);
-    border-top-width: 0;
-    box-shadow:
-      inset 0 0 60px rgba(0,0,0,0.8),
-      0 16px 40px rgba(0,0,0,0.7);
-  }
-
-  .grille {
-    position: absolute;
-    top: 40px; bottom: 40px;
-    width: 22px;
-    background: repeating-linear-gradient(0deg,
-      #0a0400 0 5px, #2a1106 5px 10px);
-    border: 2px solid var(--cab-mid);
-    border-radius: 5px;
-  }
-  .grille.left  { left: 4px; }
-  .grille.right { right: 4px; }
-
-  /* HUD */
-  .hud {
-    width: 100%;
+  /* ---- TOP BAR: logo (left) | HUD (right across top) ---- */
+  .top-bar {
+    grid-column: 1 / -1;
+    grid-row: 1;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 0 20px 18px;
-    gap: 20px;
+    gap: 40px;
+    padding: 0 20px;
+  }
+
+  .title-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+  }
+  .title-lockup .t1 {
+    font-size: 54px;
+    letter-spacing: 8px;
+    background: linear-gradient(180deg,
+      #fff3c4 0%, var(--cab-gold) 45%, #c76e1c 75%, #6b3418 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255,180,80,0.55))
+            drop-shadow(0 4px 0 rgba(0,0,0,0.8));
+  }
+  .title-lockup .t2 {
+    font-size: 14px;
+    letter-spacing: 10px;
+    margin-top: 10px;
+    color: var(--neon-teal);
+    text-shadow: 0 0 8px rgba(47,224,208,0.7);
+  }
+
+  .hud-center {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    justify-content: center;
   }
   .hud-block {
-    background: #000;
+    background: rgba(10,4,0,0.65);
     border: 3px solid var(--cab-mid);
-    border-radius: 6px;
-    padding: 10px 16px 12px;
+    border-radius: 8px;
+    padding: 10px 22px 12px;
+    min-width: 220px;
     position: relative;
-    min-width: 190px;
+    backdrop-filter: blur(2px);
   }
   .hud-block::before {
     content: '';
@@ -229,7 +152,7 @@
     inset: 3px;
     border: 1px dashed rgba(255,180,80,0.18);
     pointer-events: none;
-    border-radius: 3px;
+    border-radius: 4px;
   }
   .hud-label {
     font-size: 11px;
@@ -237,61 +160,80 @@
     color: var(--neon-teal);
     text-shadow: 0 0 5px rgba(47,224,208,0.7);
     margin-bottom: 6px;
+    text-align: center;
   }
   .hud-value {
     font-family: 'VT323', monospace;
-    font-size: 46px;
+    font-size: 48px;
     line-height: 1;
     color: var(--neon-amber);
     text-shadow: 0 0 10px rgba(255,180,80,0.85);
     letter-spacing: 3px;
+    text-align: center;
   }
-  .hud-center { text-align: center; }
-  .hud-center .hud-value {
-    color: var(--neon-red);
-    text-shadow: 0 0 10px rgba(255,60,60,0.8);
+  .hud-center .hud-value { color: var(--neon-red); text-shadow: 0 0 10px rgba(255,60,60,0.8); }
+
+  .lives-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
   }
-  .hud-right { text-align: right; }
-  .hud-right .hud-value {
-    display: flex; gap: 10px;
-    justify-content: flex-end; align-items: center;
-    font-size: 32px;
+  .lives-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--neon-teal);
+    text-shadow: 0 0 5px rgba(47,224,208,0.7);
+  }
+  .lives-row {
+    display: flex; gap: 12px; align-items: center;
   }
   .life-cup {
     display: inline-block;
-    width: 30px; height: 26px;
+    width: 34px; height: 30px;
     position: relative;
+    filter: drop-shadow(0 0 6px rgba(245,222,179,0.6));
   }
   .life-cup::before {
     content: '';
     position: absolute;
-    inset: 3px 5px 0 5px;
+    inset: 3px 6px 0 6px;
     background: var(--cab-cream);
-    border-radius: 3px 3px 7px 7px;
-    box-shadow: inset 0 7px 0 var(--espresso), 0 0 8px rgba(245,222,179,0.6);
+    border-radius: 3px 3px 8px 8px;
+    box-shadow: inset 0 8px 0 var(--espresso);
   }
   .life-cup::after {
     content: '';
     position: absolute;
-    right: -2px; top: 7px;
-    width: 8px; height: 10px;
+    right: -3px; top: 8px;
+    width: 10px; height: 12px;
     border: 3px solid var(--cab-cream);
     border-left: none;
     border-radius: 0 6px 6px 0;
   }
 
-  /* Canvas — 1.6x scale to fill portrait cabinet width */
+  /* ---- PLAY FIELD (center column, big) ---- */
+  .play-area {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   #canvasWrap {
     position: relative;
-    margin: 0 auto;
-    width: 900px;
-    height: calc(900px * 588 / 532);  /* = 994.36 */
-    border: 10px solid #0a0400;
+    /* Maze is 532×588; keep aspect, max out on available height */
+    width: 760px;
+    height: calc(760px * 588 / 532);  /* ≈ 840 */
+    border: 6px solid var(--cab-gold);
     border-radius: 14px;
     box-shadow:
-      inset 0 0 0 3px var(--cab-gold),
-      inset 0 0 40px rgba(0,0,0,0.9),
-      0 0 50px rgba(255,140,40,0.35);
+      inset 0 0 0 3px #0a0400,
+      inset 0 0 50px rgba(0,0,0,0.9),
+      0 0 80px rgba(255,140,40,0.35),
+      0 0 140px rgba(255,140,40,0.2);
     background: var(--screen-bg);
     overflow: hidden;
   }
@@ -304,193 +246,261 @@
     mix-blend-mode: multiply;
     z-index: 3;
   }
-  #canvasWrap::after {
-    content: '';
-    position: absolute; inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse at 30% 10%, rgba(255,255,255,0.08) 0%, transparent 40%),
-      radial-gradient(ellipse at 80% 90%, rgba(255,180,80,0.05) 0%, transparent 50%);
-    z-index: 4;
-  }
   #canvasScale {
     position: absolute;
     left: 0; top: 0;
-    transform: scale(calc(900 / 532));
+    transform: scale(calc(760 / 532));
     transform-origin: top left;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
   }
   canvas { display: block; }
 
-  /* ---- CONTROL DECK with REAL joystick ---- */
-  .control-deck {
+  /* ---- SIDE PANELS — fill the empty landscape space ---- */
+  .side-panel {
+    grid-row: 2;
     position: relative;
-    width: 1020px;
-    margin-top: -2px;
-    padding: 40px 60px 90px;
-    background: linear-gradient(180deg, #2a1106 0%, #1a0903 60%, #0a0400 100%);
-    border: 7px solid var(--cab-mid);
-    border-top: none;
-    border-radius: 0 0 32px 32px;
-    box-shadow:
-      inset 0 3px 0 rgba(255,180,80,0.1),
-      0 20px 0 #0a0400;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+    padding: 0 60px;
+    z-index: 3;
+  }
+  .side-panel.left  { grid-column: 1; align-items: flex-start; }
+  .side-panel.right { grid-column: 3; align-items: flex-end; }
+
+  .panel-head {
+    font-size: 14px;
+    letter-spacing: 5px;
+    color: var(--neon-teal);
+    text-shadow: 0 0 8px rgba(47,224,208,0.7);
+    padding-bottom: 10px;
+    border-bottom: 2px dashed rgba(47,224,208,0.35);
+    width: 100%;
+    white-space: nowrap;
+  }
+  .side-panel.right .panel-head { text-align: right; }
+
+  .rogues {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    width: 100%;
+  }
+  .rogue {
     display: grid;
-    grid-template-columns: 240px 1fr 240px;
+    grid-template-columns: 64px 1fr;
     align-items: center;
-    gap: 30px;
-    min-height: 300px;
-  }
-
-  /* BIG cabinet-mounted joystick */
-  .joystick-big {
-    width: 220px; height: 220px;
-    justify-self: start;
-    position: relative;
-  }
-  .joystick-big .mount-ring {
-    position: absolute; inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 45%, #4a2410 0%, #1a0903 75%, #000 100%);
-    border: 6px solid #0a0400;
-    box-shadow:
-      inset 0 0 30px rgba(0,0,0,0.9),
-      inset 0 6px 0 rgba(255,180,80,0.08),
-      0 6px 0 #000;
-  }
-  .joystick-big .mount-ring::before {
-    content: '';
-    position: absolute;
-    inset: 14px;
-    border-radius: 50%;
-    border: 3px dashed rgba(255,180,80,0.2);
-  }
-  .joystick-big .shaft {
-    position: absolute;
-    left: 50%; top: 30px;
-    transform: translateX(-50%);
-    width: 22px; height: 90px;
-    background:
-      linear-gradient(90deg, #555 0%, #aaa 40%, #eee 50%, #aaa 60%, #555 100%);
-    border-radius: 8px;
-    box-shadow: 0 0 12px rgba(0,0,0,0.9);
-  }
-  .joystick-big .ball {
-    position: absolute;
-    left: 50%; top: -4px;
-    transform: translateX(-50%);
-    width: 80px; height: 80px;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 30% 28%,
-        #ffa878 0%, #ff6a3a 25%, #c32a0d 70%, #5a1204 100%);
-    box-shadow:
-      inset -8px -14px 22px rgba(0,0,0,0.55),
-      inset 10px 12px 18px rgba(255,220,200,0.35),
-      0 0 30px rgba(255,100,40,0.55),
-      0 6px 0 #1a0b05;
-  }
-  /* glint */
-  .joystick-big .ball::after {
-    content: '';
-    position: absolute;
-    top: 14px; left: 22px;
-    width: 16px; height: 10px;
-    background: rgba(255,245,220,0.75);
-    border-radius: 50%;
-    filter: blur(1px);
-  }
-  /* direction arrows engraved around mount */
-  .joystick-big .arrows {
-    position: absolute; inset: -14px;
-    pointer-events: none;
-  }
-  .joystick-big .arrows span {
-    position: absolute;
-    color: var(--cab-gold);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 22px;
-    text-shadow: 0 0 6px rgba(255,180,80,0.6);
-    opacity: 0.85;
-  }
-  .joystick-big .arrows .u { top: -4px;  left: 50%; transform: translateX(-50%); }
-  .joystick-big .arrows .d { bottom: -4px; left: 50%; transform: translateX(-50%); }
-  .joystick-big .arrows .l { left: -4px; top: 50%; transform: translateY(-50%); }
-  .joystick-big .arrows .r { right: -4px; top: 50%; transform: translateY(-50%); }
-
-  .instructions {
-    text-align: center;
-    color: var(--cab-gold);
-    font-size: 12px;
-    letter-spacing: 1.5px;
-    line-height: 1.9;
-    text-shadow: 0 0 6px rgba(255,180,80,0.5);
-    white-space: nowrap;
-  }
-  .instructions strong { color: var(--neon-amber); }
-  .instructions .sep   { color: var(--cab-mid); margin: 0 8px; }
-  .instructions .big   { font-size: 18px; letter-spacing: 4px; display: block; margin-bottom: 14px; }
-
-  .buttons {
-    justify-self: end;
-    display: flex; gap: 28px;
-    align-items: center;
-  }
-  .arcade-btn {
-    width: 96px; height: 96px;
-    border-radius: 50%;
-    position: relative;
-    box-shadow:
-      inset 0 -10px 0 rgba(0,0,0,0.4),
-      inset 0 6px 0 rgba(255,255,255,0.25),
-      0 6px 0 #0a0400,
-      0 0 26px currentColor;
-  }
-  .arcade-btn.red    { background: radial-gradient(circle at 30% 30%, #ff6a6a, #c32a0d); color: #ff3b3b; }
-  .arcade-btn.yellow { background: radial-gradient(circle at 30% 30%, #ffd86a, #c78a0d); color: #ffb347; }
-  .arcade-btn .label {
-    position: absolute;
-    bottom: -28px; left: 50%;
-    transform: translateX(-50%);
-    font-size: 10px;
+    gap: 20px;
+    font-size: 14px;
     letter-spacing: 2px;
-    color: var(--cab-gold);
-    white-space: nowrap;
   }
+  .side-panel.right .rogue {
+    grid-template-columns: 1fr 64px;
+  }
+  .side-panel.right .rogue .info { text-align: right; order: 0; }
+  .side-panel.right .rogue .chip { order: 1; }
 
-  .coin-slot {
+  .chip {
+    width: 64px; height: 64px;
+    justify-self: center;
+    position: relative;
+    animation: hover 1.6s ease-in-out infinite;
+  }
+  .rogue:nth-child(2) .chip { animation-delay: 0.2s; }
+  .rogue:nth-child(3) .chip { animation-delay: 0.4s; }
+  .rogue:nth-child(4) .chip { animation-delay: 0.6s; }
+  @keyframes hover { 50% { transform: translateY(-6px); } }
+  /* Coffee-grinder sprite: funnel hopper + cylindrical body + crank + burr eyes */
+  .grinder {
+    width: 100%; height: 100%;
+    position: relative;
+    filter: drop-shadow(0 0 12px currentColor);
+  }
+  /* Hopper (inverted trapezoid) + lid disc */
+  .grinder::before {
+    content: '';
     position: absolute;
-    bottom: 22px; left: 50%;
+    left: 50%; top: 2%;
     transform: translateX(-50%);
-    width: 300px;
-    padding: 10px 18px;
-    background: #0a0400;
-    border: 3px solid var(--cab-mid);
-    border-radius: 6px;
-    text-align: center;
-    font-size: 12px;
-    letter-spacing: 3px;
-    color: var(--cab-gold);
+    width: 64%; height: 32%;
+    background: currentColor;
+    clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+    box-shadow: inset 0 4px 0 rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.3);
+  }
+  /* Body: fat cylinder with burr chamber window */
+  .grinder::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 34%;
+    transform: translateX(-50%);
+    width: 88%; height: 56%;
+    background: currentColor;
+    border-radius: 8px 8px 10px 10px;
+    box-shadow:
+      inset 0 3px 0 rgba(255,255,255,0.25),
+      inset 0 -4px 0 rgba(0,0,0,0.35),
+      inset 3px 0 0 rgba(255,255,255,0.12),
+      inset -3px 0 0 rgba(0,0,0,0.2);
+  }
+  /* Lid knob + crank assembly */
+  .grinder-eyes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     z-index: 2;
   }
-  .coin-slot .slot {
-    display: inline-block;
-    width: 60px; height: 7px;
-    background: #000;
-    vertical-align: middle;
-    margin-right: 12px;
+  /* Crank arm (horizontal bar coming out the side) */
+  .grinder-eyes::before {
+    content: '';
+    position: absolute;
+    top: 8%; left: 50%;
+    transform: translateX(-50%);
+    width: 14%; height: 8%;
+    background: #2b1a0f;
     border-radius: 2px;
-    box-shadow: inset 0 3px 4px rgba(255,180,80,0.2);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  }
+  /* Lid cap disc on top */
+  .grinder-eyes::after {
+    content: '';
+    position: absolute;
+    top: -6%; left: 50%;
+    transform: translateX(-50%);
+    width: 52%; height: 10%;
+    background: #2b1a0f;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.2);
+  }
+  /* Two burr-chamber "eyes" (viewing window + adjust dial) */
+  .grinder-eyes span {
+    position: absolute;
+    top: 52%;
+    width: 14px; height: 14px;
+    background: radial-gradient(circle at 35% 35%, #fff 0 25%, #f5deb3 26% 55%, #2b1a0f 56% 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.5), inset 0 0 6px rgba(0,0,0,0.6);
+  }
+  .grinder-eyes span:nth-child(1) { left: 28%; }
+  .grinder-eyes span:nth-child(2) { right: 28%; }
+  /* Spinning burr teeth inside the eye (tiny cross) */
+  .grinder-eyes span::after {
+    content: '';
+    position: absolute;
+    inset: 35%;
+    background:
+      linear-gradient(0deg, transparent 45%, #2b1a0f 45% 55%, transparent 55%),
+      linear-gradient(90deg, transparent 45%, #2b1a0f 45% 55%, transparent 55%);
+    animation: burrSpin 2s linear infinite;
+  }
+  @keyframes burrSpin { to { transform: rotate(360deg); } }
+  /* Crank knob on right */
+  .char-sprite::after, .chip::after {
+    content: '';
+    position: absolute;
+    top: 6%; right: -4%;
+    width: 14%; height: 14%;
+    background: #2b1a0f;
+    border-radius: 50%;
+    box-shadow: inset -2px -2px 0 rgba(0,0,0,0.5), inset 2px 2px 0 rgba(255,255,255,0.2);
+  }
+  .char-sprite, .chip { position: relative; }
+  .burr    { color: #ff3b3b; }
+  .blade   { color: #2fe0d0; }
+  .conical { color: #ffb347; }
+  .flat    { color: #ff4fd8; }
+
+  .r-name { color: var(--cab-cream); font-size: 16px; letter-spacing: 3px; text-shadow: 0 0 6px rgba(245,222,179,0.5); }
+  .r-desc { color: var(--cab-gold); font-size: 11px; letter-spacing: 2px; opacity: 0.85; margin-top: 6px; display: block; }
+
+  /* Right panel: scoring table */
+  .score-table {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 24px;
+    row-gap: 14px;
+    align-items: center;
+    width: 100%;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+  .score-table .item {
+    color: var(--cab-cream);
+    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    line-height: 1;
+  }
+  .score-table .val  {
+    font-family: 'VT323', monospace;
+    font-size: 30px;
+    color: var(--neon-amber);
+    text-shadow: 0 0 8px rgba(255,180,80,0.7);
+    text-align: right;
+    line-height: 1;
+  }
+  .score-table .icon { display: inline-block; flex-shrink: 0; margin-right: 0; }
+  .icon-bean {
+    width: 14px; height: 18px;
+    background: radial-gradient(ellipse at 35% 35%, #b89070 0%, #6b4a2e 60%, #3e1f0a 100%);
+    border-radius: 50%;
+    position: relative;
+  }
+  .icon-bean::after {
+    content: ''; position: absolute; left: 50%; top: 12%; bottom: 12%;
+    width: 2px; background: #1a0b05; transform: translateX(-50%);
+  }
+  .icon-latte {
+    width: 16px; height: 16px;
+    background: radial-gradient(circle, #f5deb3 30%, #c76e1c 80%);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(255,180,80,0.8);
+  }
+  .icon-grinder {
+    width: 16px; height: 16px; background: currentColor; border-radius: 3px;
   }
 
-  /* ========= IN-CANVAS OVERLAYS ========= */
+  /* Big-screen high-score ticker (bottom bar, subtle) */
+  .bottom-bar {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 40px;
+    gap: 40px;
+    z-index: 3;
+  }
+  .ticker-left, .ticker-right {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: var(--cab-gold);
+    opacity: 0.9;
+  }
+  .ticker-left  { text-align: left; color: var(--neon-teal); text-shadow: 0 0 6px rgba(47,224,208,0.5); }
+  .ticker-right { text-align: right; }
+  .push-start {
+    font-size: 20px;
+    letter-spacing: 6px;
+    color: var(--neon-amber);
+    text-shadow: 0 0 14px rgba(255,180,80,0.9);
+    animation: blink 0.7s steps(2, end) infinite;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .push-start.hidden { visibility: hidden; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+
+  /* ---- In-canvas overlays ---- */
   #message {
     position: absolute;
-    top: 55%; left: 50%;
+    top: 50%; left: 50%;
     transform: translate(-50%, -50%);
     color: var(--neon-amber);
-    font-size: 40px;
+    font-size: 32px;
     text-align: center;
     text-shadow:
       0 0 24px rgba(255,180,80,0.9),
@@ -505,107 +515,129 @@
   #message:empty { display: none; }
   @keyframes readyBlink { 50% { opacity: 0.4; } }
 
-  /* ---- ATTRACT / START SCREEN ---- */
+  /* ---- ATTRACT / START SCREEN: full-stage landscape takeover ---- */
   #startScreen {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 20;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 40%, #2a1106 0%, #0a0400 70%, #000 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 40px;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(58,24,8,0.96) 0%, rgba(10,4,0,0.99) 60%, #000 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 20px 80px;
+    padding: 60px 120px;
     pointer-events: none;
   }
   #startScreen.hidden { display: none; }
 
-  .attract-hiscore {
+  .attract-header {
+    grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
-    width: 100%;
-    font-size: 16px;
-    letter-spacing: 4px;
-    margin-bottom: 12px;
+    align-items: center;
+    font-size: 20px;
+    letter-spacing: 5px;
   }
-  .attract-hiscore .label { color: var(--neon-teal); }
-  .attract-hiscore .val   { color: var(--neon-amber); font-family: 'VT323', monospace; font-size: 34px; }
+  .attract-header .label { color: var(--neon-teal); text-shadow: 0 0 8px rgba(47,224,208,0.7); }
+  .attract-header .val   {
+    font-family: 'VT323', monospace; font-size: 50px;
+    color: var(--neon-amber);
+    text-shadow: 0 0 10px rgba(255,180,80,0.8);
+    margin-left: 16px;
+  }
 
-  .attract-logo {
-    margin: 10px 0 4px;
-    text-align: center;
-    line-height: 1;
+  .attract-left {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
   }
-  .attract-logo .big {
-    font-size: 116px;
-    letter-spacing: 12px;
+  .attract-right {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .big-logo {
+    line-height: 0.95;
+  }
+  .big-logo .line1, .big-logo .line2 {
+    display: block;
+    font-size: 160px;
+    letter-spacing: 10px;
     background: linear-gradient(180deg,
       #fff3c4 0%, var(--cab-gold) 40%, #c76e1c 70%, #6b3418 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     filter:
-      drop-shadow(0 0 30px rgba(255,180,80,0.7))
-      drop-shadow(0 7px 0 rgba(0,0,0,0.85));
-    display: block;
+      drop-shadow(0 0 30px rgba(255,180,80,0.65))
+      drop-shadow(0 8px 0 rgba(0,0,0,0.85));
+    padding: 10px 0 20px;
   }
-  .attract-logo .big.two { margin-top: 10px; }
-  .attract-logo .sub {
+  .big-logo .line2 { margin-top: 10px; }
+  .big-logo .sub {
     display: block;
-    margin-top: 20px;
-    font-size: 18px;
-    letter-spacing: 14px;
+    margin-top: 18px;
+    font-size: 22px;
+    letter-spacing: 18px;
     color: var(--neon-teal);
-    text-shadow: 0 0 10px rgba(47,224,208,0.8);
+    text-shadow: 0 0 12px rgba(47,224,208,0.8);
   }
 
-  .drip-wrap { position: relative; width: 100%; height: 64px; margin-top: 12px; }
+  .drip-wrap { position: relative; width: 100%; height: 80px; margin-top: 24px; }
   .drip {
     position: absolute; top: 0; left: 50%;
     transform: translateX(-50%);
-    width: 14px; height: 22px;
+    width: 18px; height: 26px;
     background: linear-gradient(180deg, var(--neon-amber), #c76e1c);
     border-radius: 50% 50% 40% 40%;
-    box-shadow: 0 0 16px rgba(255,180,80,0.8);
+    box-shadow: 0 0 18px rgba(255,180,80,0.8);
     animation: drip 2.2s ease-in infinite;
   }
   @keyframes drip {
     0%   { transform: translate(-50%, 0)   scale(0.6, 0.8); opacity: 0; }
     20%  { opacity: 1; }
-    80%  { transform: translate(-50%, 42px) scale(1, 1.3);  opacity: 1; }
-    100% { transform: translate(-50%, 46px) scale(1.6, 0.4);opacity: 0; }
+    80%  { transform: translate(-50%, 54px) scale(1, 1.3);  opacity: 1; }
+    100% { transform: translate(-50%, 60px) scale(1.6, 0.4);opacity: 0; }
   }
   .puddle {
     position: absolute; bottom: 0; left: 50%;
     transform: translateX(-50%);
-    width: 100px; height: 14px;
+    width: 140px; height: 18px;
     background: radial-gradient(ellipse, var(--neon-amber) 0%, #6b3418 60%, transparent 80%);
     border-radius: 50%;
-    filter: blur(1px);
+    filter: blur(1.5px);
     opacity: 0.75;
   }
 
-  .char-header {
+  .a-head {
+    font-size: 16px;
+    letter-spacing: 5px;
     color: var(--neon-teal);
-    font-size: 14px;
-    letter-spacing: 4px;
-    margin: 20px 0 16px;
-    text-shadow: 0 0 6px rgba(47,224,208,0.6);
+    text-shadow: 0 0 8px rgba(47,224,208,0.7);
+    margin-bottom: 6px;
   }
   .characters {
-    display: flex; flex-direction: column;
-    gap: 12px; margin-bottom: 16px;
+    display: flex; flex-direction: column; gap: 16px;
   }
   .char-row {
     display: grid;
-    grid-template-columns: 72px 200px 1fr;
+    grid-template-columns: 80px 200px 1fr;
     align-items: center;
-    gap: 20px;
-    font-size: 16px;
-    letter-spacing: 2px;
+    gap: 26px;
+    font-size: 18px;
+    letter-spacing: 3px;
   }
   .char-sprite {
-    width: 54px; height: 54px;
+    width: 64px; height: 64px;
     justify-self: center;
     position: relative;
     animation: hover 1.6s ease-in-out infinite;
@@ -613,99 +645,40 @@
   .char-row:nth-child(2) .char-sprite { animation-delay: 0.2s; }
   .char-row:nth-child(3) .char-sprite { animation-delay: 0.4s; }
   .char-row:nth-child(4) .char-sprite { animation-delay: 0.6s; }
-  @keyframes hover { 50% { transform: translateY(-5px); } }
-  .grinder {
-    width: 100%; height: 100%;
-    position: relative;
-    background: currentColor;
-    clip-path: polygon(
-      0% 20%, 100% 20%, 90% 40%, 100% 60%, 100% 85%,
-      90% 100%, 75% 85%, 60% 100%, 45% 85%, 30% 100%, 15% 85%, 0% 100%,
-      0% 60%, 10% 40%);
-    filter: drop-shadow(0 0 12px currentColor);
-  }
-  .grinder::before {
-    content: '';
-    position: absolute;
-    top: -10px; left: 50%;
-    transform: translateX(-50%);
-    width: 6px; height: 14px;
-    background: rgba(0,0,0,0.7);
-  }
-  .grinder::after {
-    content: '';
-    position: absolute;
-    top: -18px; left: 50%;
-    transform: translateX(-50%);
-    width: 18px; height: 6px;
-    background: rgba(0,0,0,0.7);
-    border-radius: 3px;
-  }
-  .grinder-eyes {
-    position: absolute;
-    top: 42%; left: 50%;
-    transform: translateX(-50%);
-    display: flex; gap: 8px;
-    z-index: 2;
-  }
-  .grinder-eyes span {
-    width: 10px; height: 12px;
-    background: #fff;
-    border-radius: 50%;
-    position: relative;
-  }
-  .grinder-eyes span::after {
-    content: '';
-    position: absolute;
-    top: 3px; left: 3px;
-    width: 4px; height: 4px;
-    background: #000;
-    border-radius: 50%;
-  }
-  .burr    { color: #ff3b3b; }
-  .blade   { color: #2fe0d0; }
-  .conical { color: #ffb347; }
-  .flat    { color: #ff4fd8; }
 
   .char-name { color: var(--cab-cream); text-shadow: 0 0 6px rgba(245,222,179,0.5); }
-  .char-desc { color: var(--cab-gold); opacity: 0.9; }
+  .char-desc { color: var(--cab-gold); opacity: 0.9; font-size: 15px; letter-spacing: 2px; }
 
-  .press-start {
-    margin: 22px 0 10px;
-    font-size: 28px;
-    letter-spacing: 8px;
+  .press-start-big {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    text-align: center;
+    font-size: 40px;
+    letter-spacing: 12px;
     color: var(--neon-amber);
-    text-shadow: 0 0 18px rgba(255,180,80,0.9);
+    text-shadow: 0 0 22px rgba(255,180,80,0.9);
     animation: blink 0.7s steps(2, end) infinite;
-    display: flex; align-items: center; gap: 26px;
+    display: flex; align-items: center; justify-content: center; gap: 40px;
+    margin-top: 10px;
   }
-  @keyframes blink { 50% { opacity: 0.15; } }
-  .press-start::before, .press-start::after {
+  .press-start-big > span { padding-left: 6px; }
+  .press-start-big::before, .press-start-big::after {
     content: '';
-    width: 22px; height: 22px;
+    width: 30px; height: 30px;
     background: var(--neon-red);
     clip-path: polygon(100% 50%, 0% 0%, 0% 100%);
-    filter: drop-shadow(0 0 6px var(--neon-red));
+    filter: drop-shadow(0 0 10px var(--neon-red));
   }
-  .press-start::before { transform: scaleX(-1); }
+  .press-start-big::before { transform: scaleX(-1); }
 
-  .insert-coin {
-    margin-top: 10px;
-    font-size: 13px;
-    letter-spacing: 5px;
-    color: var(--neon-teal);
-    text-shadow: 0 0 8px rgba(47,224,208,0.7);
-  }
-
-  .credit {
-    position: absolute;
-    bottom: 18px;
-    left: 0; right: 0;
+  .insert-line {
+    grid-column: 1 / -1;
+    grid-row: 4;
     text-align: center;
-    color: var(--cab-gold);
-    opacity: 0.55;
-    font-size: 11px;
-    letter-spacing: 4px;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: var(--neon-teal);
+    text-shadow: 0 0 10px rgba(47,224,208,0.7);
   }
 
   .bean-rain {
@@ -714,7 +687,7 @@
   }
   .bean-rain i {
     position: absolute;
-    width: 16px; height: 22px;
+    width: 20px; height: 26px;
     background: radial-gradient(ellipse at 35% 35%, #b89070 0%, #6b4a2e 60%, #3e1f0a 100%);
     border-radius: 50%;
     animation: fall 6s linear infinite;
@@ -729,15 +702,17 @@
     transform: translateX(-50%);
   }
   .bean-rain i:nth-child(1){ left: 6%;  animation-duration: 5.2s; animation-delay: 0s; }
-  .bean-rain i:nth-child(2){ left: 18%; animation-duration: 6.8s; animation-delay: 1.2s; }
-  .bean-rain i:nth-child(3){ left: 32%; animation-duration: 5.6s; animation-delay: 0.6s; }
-  .bean-rain i:nth-child(4){ left: 54%; animation-duration: 7.2s; animation-delay: 2.4s; }
-  .bean-rain i:nth-child(5){ left: 70%; animation-duration: 6.2s; animation-delay: 1.8s; }
-  .bean-rain i:nth-child(6){ left: 84%; animation-duration: 5.4s; animation-delay: 0.3s; }
-  .bean-rain i:nth-child(7){ left: 94%; animation-duration: 6.4s; animation-delay: 2.1s; }
+  .bean-rain i:nth-child(2){ left: 14%; animation-duration: 6.8s; animation-delay: 1.2s; }
+  .bean-rain i:nth-child(3){ left: 26%; animation-duration: 5.6s; animation-delay: 0.6s; }
+  .bean-rain i:nth-child(4){ left: 38%; animation-duration: 7.2s; animation-delay: 2.4s; }
+  .bean-rain i:nth-child(5){ left: 52%; animation-duration: 6.2s; animation-delay: 1.8s; }
+  .bean-rain i:nth-child(6){ left: 64%; animation-duration: 5.4s; animation-delay: 0.3s; }
+  .bean-rain i:nth-child(7){ left: 78%; animation-duration: 6.4s; animation-delay: 2.1s; }
+  .bean-rain i:nth-child(8){ left: 90%; animation-duration: 5.8s; animation-delay: 0.9s; }
+  .bean-rain i:nth-child(9){ left: 96%; animation-duration: 6.1s; animation-delay: 1.5s; }
   @keyframes fall {
     0%   { transform: translateY(-40px) rotate(0deg);   }
-    100% { transform: translateY(1100px) rotate(360deg); }
+    100% { transform: translateY(1200px) rotate(360deg); }
   }
 
   @keyframes shake {
@@ -752,139 +727,164 @@
 </head>
 <body>
 
-<div id="kioskStage">
+<div id="screen">
   <div class="bg-steam">
     <span></span><span></span><span></span><span></span><span></span>
   </div>
 
-  <div class="cabinet">
+  <div class="stage">
 
-    <!-- MARQUEE -->
-    <div class="marquee">
-      <div class="bean-deco left"></div>
-      <div class="bean-deco right"></div>
-      <div class="marquee-title">
-        DAILY GRIND
-        <span class="small">&bull; ESPRESSO EDITION &bull;</span>
+    <!-- TOP BAR: Logo + HUD + Lives -->
+    <div class="top-bar">
+      <div class="title-lockup">
+        <span class="t1">DAILY GRIND</span>
+        <span class="t2">&bull; ESPRESSO EDITION &bull;</span>
       </div>
-    </div>
 
-    <div class="neck"></div>
-
-    <!-- SCREEN HOUSING -->
-    <div class="screen-housing">
-      <div class="grille left"></div>
-      <div class="grille right"></div>
-
-      <div class="hud">
+      <div class="hud-center">
         <div class="hud-block">
           <div class="hud-label">1UP SCORE</div>
           <div class="hud-value" id="score">000000</div>
         </div>
-        <div class="hud-block hud-center">
+        <div class="hud-block">
           <div class="hud-label">ROAST LEVEL</div>
           <div class="hud-value" id="level">LV 01</div>
         </div>
-        <div class="hud-block hud-right">
-          <div class="hud-label">CUPS LEFT</div>
-          <div class="hud-value" id="lives"></div>
-        </div>
       </div>
 
+      <div class="lives-lockup">
+        <div class="lives-label">CUPS LEFT</div>
+        <div class="lives-row" id="lives"></div>
+      </div>
+    </div>
+
+    <!-- LEFT PANEL: Rogues' Gallery -->
+    <aside class="side-panel left">
+      <div class="panel-head">&mdash; ROGUES' GALLERY &mdash;</div>
+      <div class="rogues">
+        <div class="rogue">
+          <div class="chip"><div class="grinder burr"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <div class="info"><span class="r-name">"BURR"</span><span class="r-desc">THE CHASER</span></div>
+        </div>
+        <div class="rogue">
+          <div class="chip"><div class="grinder blade"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <div class="info"><span class="r-name">"BLADE"</span><span class="r-desc">THE AMBUSH</span></div>
+        </div>
+        <div class="rogue">
+          <div class="chip"><div class="grinder conical"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <div class="info"><span class="r-name">"CONICAL"</span><span class="r-desc">THE FLANK</span></div>
+        </div>
+        <div class="rogue">
+          <div class="chip"><div class="grinder flat"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <div class="info"><span class="r-name">"FLAT"</span><span class="r-desc">THE PATROL</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: PLAY FIELD -->
+    <div class="play-area">
       <div id="canvasWrap">
         <div id="canvasScale">
           <canvas id="game" width="532" height="588"></canvas>
         </div>
-
-        <div id="startScreen">
-          <div class="bean-rain">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-
-          <div class="attract-hiscore">
-            <span><span class="label">HI-SCORE</span> <span class="val">013370</span></span>
-            <span><span class="label">1UP</span> <span class="val">000000</span></span>
-          </div>
-
-          <div class="attract-logo">
-            <span class="big">DAILY</span>
-            <span class="big two">GRIND</span>
-            <span class="sub">ESPRESSO EDITION</span>
-          </div>
-
-          <div class="drip-wrap">
-            <div class="drip"></div>
-            <div class="puddle"></div>
-          </div>
-
-          <div class="char-header">&mdash; ROGUES' GALLERY &mdash;</div>
-
-          <div class="characters">
-            <div class="char-row">
-              <div class="char-sprite"><div class="grinder burr"></div><div class="grinder-eyes"><span></span><span></span></div></div>
-              <span class="char-name">"BURR"</span>
-              <span class="char-desc">- THE CHASER</span>
-            </div>
-            <div class="char-row">
-              <div class="char-sprite"><div class="grinder blade"></div><div class="grinder-eyes"><span></span><span></span></div></div>
-              <span class="char-name">"BLADE"</span>
-              <span class="char-desc">- THE AMBUSH</span>
-            </div>
-            <div class="char-row">
-              <div class="char-sprite"><div class="grinder conical"></div><div class="grinder-eyes"><span></span><span></span></div></div>
-              <span class="char-name">"CONICAL"</span>
-              <span class="char-desc">- THE FLANK</span>
-            </div>
-            <div class="char-row">
-              <div class="char-sprite"><div class="grinder flat"></div><div class="grinder-eyes"><span></span><span></span></div></div>
-              <span class="char-name">"FLAT"</span>
-              <span class="char-desc">- THE PATROL</span>
-            </div>
-          </div>
-
-          <div class="press-start">PUSH START</div>
-          <div class="insert-coin">&bull; PULL JOYSTICK TO BEGIN &bull;</div>
-          <div class="credit">&copy; 2026 CAFFEINATED GAMES</div>
-        </div>
-
         <div id="message"></div>
       </div>
     </div>
 
-    <!-- CONTROL DECK with BIG joystick -->
-    <div class="control-deck">
-      <div class="joystick-big">
-        <div class="mount-ring"></div>
-        <div class="arrows"><span class="u">&uarr;</span><span class="d">&darr;</span><span class="l">&larr;</span><span class="r">&rarr;</span></div>
-        <div class="shaft"></div>
-        <div class="ball"></div>
-      </div>
+    <!-- RIGHT PANEL: Scoring Table -->
+    <aside class="side-panel right">
+      <div class="panel-head">&mdash; SCORING &mdash;</div>
+      <div class="score-table">
+        <span class="item"><span class="icon icon-bean"></span>COFFEE BEAN</span>
+        <span class="val">10</span>
 
-      <div class="instructions">
-        <span class="big"><strong>MOVE</strong> WITH JOYSTICK</span>
-        <strong>RED</strong> = START
-        <span class="sep">&bull;</span>
-        <strong>YELLOW</strong> = PAUSE
-      </div>
+        <span class="item"><span class="icon icon-latte"></span>LATTE POWER</span>
+        <span class="val">50</span>
 
-      <div class="buttons">
-        <div class="arcade-btn red"><span class="label">1 START</span></div>
-        <div class="arcade-btn yellow"><span class="label">PAUSE</span></div>
-      </div>
+        <span class="item"><span class="icon icon-grinder" style="color:#2fa0ff;"></span>STUNNED GRINDER</span>
+        <span class="val">200</span>
 
-      <div class="coin-slot"><span class="slot"></span>INSERT 25&cent;</div>
+        <span class="item">COMBO x2</span>
+        <span class="val">400</span>
+
+        <span class="item">COMBO x3</span>
+        <span class="val">800</span>
+
+        <span class="item">COMBO x4</span>
+        <span class="val">1600</span>
+      </div>
+    </aside>
+
+    <!-- BOTTOM TICKER -->
+    <div class="bottom-bar">
+      <div class="ticker-left">HI-SCORE <span style="font-family:'VT323',monospace;font-size:30px;color:var(--neon-amber);text-shadow:0 0 8px rgba(255,180,80,0.7);margin-left:12px;">013370</span></div>
+      <div class="push-start" id="pushStart">PUSH START</div>
+      <div class="ticker-right">&copy; 2026 CAFFEINATED GAMES</div>
     </div>
+  </div>
+
+  <!-- FULL-STAGE ATTRACT OVERLAY (covers entire 1920x1080 screen) -->
+  <div id="startScreen">
+    <div class="bean-rain">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="attract-header">
+      <span><span class="label">HI-SCORE</span><span class="val">013370</span></span>
+      <span><span class="label">1UP</span><span class="val">000000</span></span>
+    </div>
+
+    <div class="attract-left">
+      <div class="big-logo">
+        <span class="line1">DAILY</span>
+        <span class="line2">GRIND</span>
+        <span class="sub">ESPRESSO EDITION</span>
+      </div>
+      <div class="drip-wrap">
+        <div class="drip"></div>
+        <div class="puddle"></div>
+      </div>
+    </div>
+
+    <div class="attract-right">
+      <div class="a-head">&mdash; ROGUES' GALLERY &mdash;</div>
+      <div class="characters">
+        <div class="char-row">
+          <div class="char-sprite"><div class="grinder burr"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <span class="char-name">"BURR"</span>
+          <span class="char-desc">- THE CHASER</span>
+        </div>
+        <div class="char-row">
+          <div class="char-sprite"><div class="grinder blade"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <span class="char-name">"BLADE"</span>
+          <span class="char-desc">- THE AMBUSH</span>
+        </div>
+        <div class="char-row">
+          <div class="char-sprite"><div class="grinder conical"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <span class="char-name">"CONICAL"</span>
+          <span class="char-desc">- THE FLANK</span>
+        </div>
+        <div class="char-row">
+          <div class="char-sprite"><div class="grinder flat"></div><div class="grinder-eyes"><span></span><span></span></div></div>
+          <span class="char-name">"FLAT"</span>
+          <span class="char-desc">- THE PATROL</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="press-start-big"><span>PUSH START</span></div>
+    <div class="insert-line">&bull; MOVE JOYSTICK TO BEGIN &bull;</div>
   </div>
 </div>
 
 <script>
-// ============ VIEWPORT SCALING ============
-const stage = document.getElementById('kioskStage');
+// ============ VIEWPORT SCALING (landscape 1920x1080) ============
+const screenEl = document.getElementById('screen');
 function fitStage() {
-  const sw = window.innerWidth / 1080;
-  const sh = window.innerHeight / 1920;
+  const sw = window.innerWidth / 1920;
+  const sh = window.innerHeight / 1080;
   const s = Math.min(sw, sh);
-  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  screenEl.style.transform = `translate(-50%, -50%) scale(${s})`;
 }
 window.addEventListener('resize', fitStage);
 fitStage();
@@ -898,6 +898,7 @@ const levelEl = document.getElementById('level');
 const livesEl = document.getElementById('lives');
 const canvasWrap = document.getElementById('canvasWrap');
 const startScreenEl = document.getElementById('startScreen');
+const pushStartEl = document.getElementById('pushStart');
 
 const TILE = 28;
 const COLS = 19;
@@ -1468,6 +1469,7 @@ function startGame(demo = false) {
   readyTimer = demo ? 30 : READY_DURATION;
   messageEl.textContent = demo ? 'DEMO' : 'READY!';
   startScreenEl.classList.add('hidden');
+  pushStartEl.classList.add('hidden');
   idleTimer = 0;
 }
 
@@ -1476,6 +1478,7 @@ function returnToAttract() {
   isAttractDemo = false;
   messageEl.textContent = '';
   startScreenEl.classList.remove('hidden');
+  pushStartEl.classList.remove('hidden');
   idleTimer = 0;
 }
 
@@ -1566,7 +1569,6 @@ document.addEventListener('keydown', e => {
   idleTimer = 0;
   if (isAttractDemo) { returnToAttract(); return; }
 
-  // Space/Enter/Start button = START/PAUSE (mapped to arcade Start button)
   if (e.code === 'Space' || e.code === 'Enter') {
     e.preventDefault();
     handleStart();
@@ -1574,7 +1576,6 @@ document.addEventListener('keydown', e => {
   }
 
   if (state === 'start') {
-    // Any movement input also kicks off a game
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
       startGame(false);
     }
@@ -1589,20 +1590,6 @@ document.addEventListener('keydown', e => {
     case 'ArrowRight': case 'KeyD': dir = DIR.RIGHT; break;
   }
   if (dir) { e.preventDefault(); handleDir(dir); }
-});
-
-// Red start button in cabinet art also clickable (for preview/testing)
-document.querySelector('.arcade-btn.red').addEventListener('pointerdown', (e) => {
-  e.stopPropagation();
-  idleTimer = 0;
-  if (isAttractDemo) { returnToAttract(); return; }
-  handleStart();
-});
-document.querySelector('.arcade-btn.yellow').addEventListener('pointerdown', (e) => {
-  e.stopPropagation();
-  idleTimer = 0;
-  if (state === 'playing') { state = 'paused'; messageEl.textContent = 'PAUSED\n\nPress START'; }
-  else if (state === 'paused') { state = 'playing'; messageEl.textContent = ''; }
 });
 
 // ============ SETTINGS ============
